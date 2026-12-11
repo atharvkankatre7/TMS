@@ -1,0 +1,181 @@
+// Prisma Schema for Dual-Firm Fleet & Transport Management Portal
+// Local-first with SQLite; switch provider to "postgresql" and update DATABASE_URL for Supabase.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Firm {
+  id              String           @id @default(cuid())
+  name            String           @unique
+  address         String
+  phoneNumbers    String
+  defaultBankName String
+  voucherPrefix   String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  vehicles        Vehicle[]
+  trips           Trip[]
+  vouchers        PaymentVoucher[]
+}
+
+model Vehicle {
+  id                   String    @id @default(cuid())
+  firmId               String
+  firm                 Firm      @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  registrationNumber   String    @unique
+  vehicleType          String    @default("TRUCK_FREIGHT") // TRUCK_FREIGHT | GUEST_CAR
+  ownershipType        String    @default("OWNED") // OWNED | ATTACHED_MARKET
+  attachedOwnerName    String?
+  currentOdometer      Int       @default(0)
+
+  // RTO Compliance Dates
+  fitnessExpiry        DateTime?
+  pucExpiry            DateTime?
+  insuranceExpiry      DateTime?
+  insurancePolicyNo    String?
+  statePermitExpiry    DateTime?
+  allIndiaPermitExpiry DateTime?
+  roadTaxExpiry        DateTime?
+
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  trips                Trip[]
+}
+
+model Driver {
+  id                   String    @id @default(cuid())
+  name                 String
+  phone                String?
+  licenseNumber        String?
+  licenseExpiry        DateTime?
+  defaultTripAllowance Float     @default(0)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  primaryTrips         Trip[]    @relation("PrimaryDriver")
+  secondaryTrips       Trip[]    @relation("SecondaryDriver")
+}
+
+model Client {
+  id                  String   @id @default(cuid())
+  companyName         String
+  plantLocation       String
+  standardFreightRate Float    @default(0)
+  extraKmRate         Float    @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  trips               Trip[]
+
+  @@unique([companyName, plantLocation])
+}
+
+model Trip {
+  id                   String                 @id @default(cuid())
+  serialNo             Int
+  firmId               String
+  firm                 Firm                   @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  tripDate             DateTime
+  tripCategory         String                 @default("FREIGHT") // FREIGHT | GUEST_CAR | SPECIAL_DUTY
+
+  clientId             String
+  client               Client                 @relation(fields: [clientId], references: [id])
+  origin               String                 @default("Jaysingpur")
+  destination          String
+  tripType             String                 @default("ONE_WAY") // ONE_WAY | UP_AND_DOWN | MULTI_DAY
+  noOfDays             Int                    @default(1)
+
+  vehicleId            String
+  vehicle              Vehicle                @relation(fields: [vehicleId], references: [id])
+
+  // Driver Assignment & Split Logic
+  primaryDriverId      String
+  primaryDriver        Driver                 @relation("PrimaryDriver", fields: [primaryDriverId], references: [id])
+  primaryDriverShare   Float                  @default(1.0)
+  secondaryDriverId    String?
+  secondaryDriver      Driver?                @relation("SecondaryDriver", fields: [secondaryDriverId], references: [id])
+  secondaryDriverShare Float?
+
+  // Freight Specific Fields
+  loadUnitCount        Int?
+  lrNumber             String?
+  podVerified          Boolean                @default(false)
+
+  // Guest / Special Car Specific Fields
+  guestName            String?
+  openingOdometer      Int?
+  closingOdometer      Int?
+  totalKm              Int?
+  extraRunningKm       Int?
+  extraRunningCharges  Float?
+  extraRunningRemarks  String?
+
+  status               String                 @default("DISPATCHED") // DISPATCHED | COMPLETED | BILLED | SETTLED
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  expense              TripExpenseAndBilling?
+  vouchers             PaymentVoucher[]
+}
+
+model TripExpenseAndBilling {
+  id                      String   @id @default(cuid())
+  tripId                  String   @unique
+  trip                    Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  // Advances & Direct Expenses
+  vehicleAdvance          Float    @default(0)
+  dieselExp1              Float    @default(0)
+  dieselBillNo1           String?
+  dieselExp2              Float    @default(0)
+  dieselBillNo2           String?
+  tollFastagExp           Float    @default(0)
+  lunchDinnerExp          Float    @default(0)
+  hamaliExp               Float    @default(0)
+  driverCharges1          Float    @default(0)
+  driverCharges2          Float    @default(0)
+  otherMiscExp            Float    @default(0)
+
+  // Auto-Computed Totals & Margins
+  totalTripExpense        Float    @default(0)
+  freightChargesBilled    Float    @default(0)
+  freightMargin           Float    @default(0)
+  freightPaidAmount       Float    @default(0)
+  balanceReceivable       Float    @default(0)
+  driverBalanceSettlement Float    @default(0)
+
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model PaymentVoucher {
+  id            String   @id @default(cuid())
+  voucherNo     String
+  voucherDate   DateTime
+  firmId        String
+  firm          Firm     @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  tripId        String?
+  trip          Trip?    @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  vehicleNumber String
+
+  voucherType   String   @default("TRIP_EXPENSE_PAYMENT") // DIESEL_PAYMENT | TRIP_EXPENSE_PAYMENT | GENERAL_PAYMENT
+  narration     String
+  debitItems    Json     // Array of { accountHead: string, amount: number }
+  creditAccount String   // CASH | FEDERAL BANK | ICICI BANK
+  totalAmount   Float
+  preparedBy    String   @default("Accountant")
+  receiverName  String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([firmId, voucherNo])
+}

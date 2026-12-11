@@ -1,103 +1,322 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
+import {
+  Truck,
+  IndianRupee,
+  TrendingUp,
+  Clock,
+  Wallet,
+  AlertTriangle,
+  ArrowRight,
+  ShieldAlert,
+  RefreshCw,
+} from "lucide-react";
+import { useFirm } from "@/context/FirmContext";
+import {
+  formatINR,
+  formatVehiclePlate,
+  formatDateDDMMYYYY,
+  RtoAlertItem,
+} from "@/lib/formatters";
+import { StatusBadge } from "@/components/StatusBadge";
+import { RtoRenewModal } from "@/components/RtoRenewModal";
+import { TripRecord } from "@/components/TripExpenseDrawer";
+
+interface DashboardData {
+  kpis: {
+    activeTrips: number;
+    totalTrips: number;
+    totalFreightBilledThisMonth: number;
+    netFreightMarginThisMonth: number;
+    totalFreightBilledAll: number;
+    totalNetMarginAll: number;
+    pendingReceivables: number;
+    totalAdvancesOut: number;
+  };
+  rtoAlerts: RtoAlertItem[];
+  recentTrips: TripRecord[];
+}
+
+export default function DashboardPage() {
+  const { selectedFirmId, selectedFirm } = useFirm();
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [renewAlert, setRenewAlert] = useState<RtoAlertItem | null>(null);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/dashboard?firmId=${encodeURIComponent(selectedFirmId)}`);
+      if (res.ok) {
+        const json = await res.json();
+        setData(json);
+      }
+    } catch (err) {
+      console.error("Failed to load dashboard:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedFirmId]);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const kpis = data?.kpis;
+  const rtoAlerts = data?.rtoAlerts ?? [];
+  const recentTrips = data?.recentTrips ?? [];
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">
+            Dashboard &amp; RTO Compliance Monitor
+          </h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {selectedFirm
+              ? `${selectedFirm.name} (${selectedFirm.defaultBankName})`
+              : "Consolidated view across Harshad Roadlines & Yogesh Roadlines"}
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#E2E8F0] bg-white hover:bg-slate-50 text-slate-700"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+          <Link
+            href="/dispatch"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            Open Dispatch Register
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Active Trips</span>
+            <Truck className="w-4 h-4 text-blue-600" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 mt-2 font-mono">
+            {kpis?.activeTrips ?? 0}
+          </div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            Out of {kpis?.totalTrips ?? 0} total trips
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Freight Billed (Month)</span>
+            <IndianRupee className="w-4 h-4 text-indigo-600" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 mt-2 font-mono">
+            {formatINR(kpis?.totalFreightBilledThisMonth)}
+          </div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            All time: {formatINR(kpis?.totalFreightBilledAll)}
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Net Freight Margin</span>
+            <TrendingUp className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="text-2xl font-bold text-emerald-700 mt-2 font-mono">
+            {formatINR(kpis?.netFreightMarginThisMonth)}
+          </div>
+          <div className="text-[11px] text-slate-500 mt-1">
+            All time: {formatINR(kpis?.totalNetMarginAll)}
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Pending Receivables</span>
+            <Clock className="w-4 h-4 text-amber-600" />
+          </div>
+          <div className="text-2xl font-bold text-amber-700 mt-2 font-mono">
+            {formatINR(kpis?.pendingReceivables)}
+          </div>
+          <div className="text-[11px] text-slate-500 mt-1">Client balance due</div>
+        </div>
+
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Total Advances Out</span>
+            <Wallet className="w-4 h-4 text-slate-700" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 mt-2 font-mono">
+            {formatINR(kpis?.totalAdvancesOut)}
+          </div>
+          <div className="text-[11px] text-slate-500 mt-1">Unsettled trip advances</div>
+        </div>
+      </div>
+
+      {/* RTO Compliance Alert Panel */}
+      <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
+        <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-slate-50/70">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-rose-600" />
+            <h2 className="text-sm font-bold text-slate-900">
+              RTO Compliance Alert Panel (Expired or Expiring Within 30 Days)
+            </h2>
+            <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700">
+              {rtoAlerts.length} Alert{rtoAlerts.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          <Link
+            href="/fleet"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+          >
+            View Full Fleet Matrix →
+          </Link>
+        </div>
+
+        {rtoAlerts.length === 0 ? (
+          <div className="p-6 text-center text-sm text-slate-500">
+            All vehicles are RTO compliant for the next 30 days.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+                  <th className="py-2.5 px-4">Vehicle No</th>
+                  <th className="py-2.5 px-4">Firm</th>
+                  <th className="py-2.5 px-4">Document</th>
+                  <th className="py-2.5 px-4">Expiry Date</th>
+                  <th className="py-2.5 px-4">Urgency</th>
+                  <th className="py-2.5 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {rtoAlerts.map((alert) => (
+                  <tr
+                    key={`${alert.vehicleId}-${alert.docField}`}
+                    className="hover:bg-slate-50/80"
+                  >
+                    <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                      {formatVehiclePlate(alert.registrationNumber)}
+                    </td>
+                    <td className="py-3 px-4 text-slate-700">{alert.firmName}</td>
+                    <td className="py-3 px-4 font-medium text-slate-800">
+                      {alert.docLabel}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-slate-700">
+                      {formatDateDDMMYYYY(alert.expiryDate)}
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={alert.status} />
+                        <span
+                          className={`font-semibold ${
+                            (alert.daysRemaining ?? 0) < 0
+                              ? "text-rose-600"
+                              : "text-amber-700"
+                          }`}
+                        >
+                          {(alert.daysRemaining ?? 0) < 0
+                            ? `${Math.abs(alert.daysRemaining ?? 0)}d overdue`
+                            : `in ${alert.daysRemaining}d`}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setRenewAlert(alert)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+                      >
+                        <AlertTriangle className="w-3 h-3" />
+                        Renew Document
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Recent Dispatches */}
+      <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
+        <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-slate-50/70">
+          <h2 className="text-sm font-bold text-slate-900">Recent Dispatches</h2>
+          <Link
+            href="/dispatch"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+          >
+            Go to Register →
+          </Link>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-[#E2E8F0] bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+                <th className="py-2.5 px-4">Sr.</th>
+                <th className="py-2.5 px-4">Date</th>
+                <th className="py-2.5 px-4">Firm</th>
+                <th className="py-2.5 px-4">Client &amp; Route</th>
+                <th className="py-2.5 px-4">Vehicle</th>
+                <th className="py-2.5 px-4 text-right">Billed</th>
+                <th className="py-2.5 px-4 text-right">Margin</th>
+                <th className="py-2.5 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0]">
+              {recentTrips.map((t) => (
+                <tr key={t.id} className="hover:bg-slate-50/80">
+                  <td className="py-2.5 px-4 font-mono text-slate-600">#{t.serialNo}</td>
+                  <td className="py-2.5 px-4 font-mono text-slate-700">
+                    {formatDateDDMMYYYY(t.tripDate)}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-700">{t.firm.name}</td>
+                  <td className="py-2.5 px-4">
+                    <div className="font-semibold text-slate-900">
+                      {t.client.companyName} ({t.client.plantLocation})
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      {t.origin} → {t.destination}
+                    </div>
+                  </td>
+                  <td className="py-2.5 px-4 font-mono font-semibold text-slate-800">
+                    {formatVehiclePlate(t.vehicle.registrationNumber)}
+                  </td>
+                  <td className="py-2.5 px-4 text-right font-mono font-semibold text-slate-900">
+                    {formatINR(t.expense?.freightChargesBilled)}
+                  </td>
+                  <td className="py-2.5 px-4 text-right font-mono font-semibold text-emerald-700">
+                    {formatINR(t.expense?.freightMargin)}
+                  </td>
+                  <td className="py-2.5 px-4">
+                    <StatusBadge status={t.status} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <RtoRenewModal
+        alert={renewAlert}
+        onClose={() => setRenewAlert(null)}
+        onSuccess={loadDashboard}
+      />
     </div>
   );
 }
