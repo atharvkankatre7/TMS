@@ -54,7 +54,7 @@ export default async function PrintVoucherPage({
           <img
             src="/logo.png"
             alt="Harshad & Yogesh Roadlines"
-            className="w-12 h-12 object-contain absolute left-1 top-0"
+            className="w-16 h-16 object-contain absolute left-1 top-0"
           />
           <h1 className="text-xl font-extrabold tracking-wide uppercase">
             {voucher.firm.name}

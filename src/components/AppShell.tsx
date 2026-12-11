@@ -47,19 +47,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           collapsed ? "w-16" : "w-64"
         }`}
       >
-        <div className="h-14 px-3 flex items-center justify-between border-b border-slate-700/70 gap-2">
-          <div className="flex items-center gap-2.5 overflow-hidden">
+        <div
+          className={`border-b border-slate-700/70 bg-slate-900/40 flex items-center justify-between gap-2 ${
+            collapsed ? "h-14 px-2.5" : "py-3.5 px-3"
+          }`}
+        >
+          <div className="flex items-center gap-3 overflow-hidden">
             <img
               src="/logo.png"
               alt="Harshad & Yogesh Roadlines Logo"
-              className="w-8 h-8 rounded-lg bg-white p-0.5 object-contain shrink-0"
+              className={`rounded-xl bg-white object-contain shrink-0 shadow-md ring-2 ring-amber-400/70 transition-all ${
+                collapsed ? "w-9 h-9 p-0.5" : "w-14 h-14 p-1"
+              }`}
             />
             {!collapsed && (
               <div className="truncate">
-                <div className="text-xs font-bold tracking-tight text-white truncate">
+                <div className="text-sm font-extrabold tracking-tight text-white truncate leading-tight">
                   Harshad &amp; Yogesh
                 </div>
-                <div className="text-[11px] text-slate-300 truncate font-medium">
+                <div className="text-[11px] text-amber-400 uppercase tracking-wider font-bold truncate mt-0.5">
                   Roadlines
                 </div>
               </div>
@@ -68,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-700/60 transition shrink-0"
+            className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-700/60 transition shrink-0 self-start"
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
