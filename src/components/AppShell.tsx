@@ -56,8 +56,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <img
               src="/logo.png"
               alt="Harshad & Yogesh Roadlines Logo"
-              className={`rounded-xl bg-white object-contain shrink-0 shadow-md ring-2 ring-amber-400/70 transition-all ${
-                collapsed ? "w-9 h-9 p-0.5" : "w-14 h-14 p-1"
+              className={`rounded-full object-contain shrink-0 drop-shadow-md transition-all ${
+                collapsed ? "w-10 h-10" : "w-14 h-14"
               }`}
             />
             {!collapsed && (
