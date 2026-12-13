@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   Building2,
   Landmark,
+  LogOut,
 } from "lucide-react";
 import { useFirm } from "@/context/FirmContext";
 
@@ -30,14 +31,21 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const { firms, selectedFirmId, selectedFirm, setSelectedFirmId } = useFirm();
 
-  const isPrintPage = pathname?.endsWith("/print");
+  const isBarePage = pathname?.endsWith("/print") || pathname === "/login";
 
-  if (isPrintPage) {
+  if (isBarePage) {
     return <div className="min-h-screen bg-white text-slate-900">{children}</div>;
   }
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  };
 
   return (
     <div className="min-h-screen flex bg-[#F8FAFC] text-slate-900">
@@ -170,6 +178,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Harshad (Federal Bank) &bull; Yogesh (ICICI Bank)
               </div>
             )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-[#E2E8F0] transition"
+              title="Sign out"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </header>
 

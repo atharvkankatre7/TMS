@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { usePathname } from "next/navigation";
 
 export interface Firm {
   id: string;
@@ -30,11 +31,16 @@ const FirmContext = createContext<FirmContextValue>({
 });
 
 export function FirmProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [firms, setFirms] = useState<Firm[]>([]);
   const [selectedFirmId, setSelectedFirmIdState] = useState<string>("ALL");
   const [loadingFirms, setLoadingFirms] = useState(true);
 
   const refreshFirms = useCallback(async () => {
+    if (pathname === "/login") {
+      setLoadingFirms(false);
+      return;
+    }
     try {
       const res = await fetch("/api/firms");
       if (res.ok) {
@@ -46,7 +52,7 @@ export function FirmProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoadingFirms(false);
     }
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     const saved = typeof window !== "undefined" ? localStorage.getItem("tms_selected_firm_id") : null;

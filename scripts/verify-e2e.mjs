@@ -4,11 +4,23 @@ import { spawn } from "node:child_process";
 const PORT = 3099;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
+let authCookie = "";
+
+function authFetch(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      ...(authCookie ? { Cookie: authCookie } : {}),
+    },
+  });
+}
+
 async function waitForServer(timeoutMs = 30000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
-      const res = await fetch(`${BASE_URL}/api/firms`);
+      const res = await fetch(`${BASE_URL}/login`);
       if (res.ok) return;
     } catch {
       // not ready yet
@@ -19,8 +31,35 @@ async function waitForServer(timeoutMs = 30000) {
 }
 
 async function runTests() {
+  console.log("0. Testing Admin Auth Gate (Middleware + Login/Logout)...");
+  const unauthApi = await fetch(`${BASE_URL}/api/firms`);
+  assert.equal(unauthApi.status, 401, "Unauthenticated /api/firms must return 401");
+
+  const unauthPage = await fetch(`${BASE_URL}/`, { redirect: "manual" });
+  assert.equal(unauthPage.status, 307, "Unauthenticated / must redirect to /login");
+
+  const badLogin = await fetch(`${BASE_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "admin", password: "wrong-password" }),
+  });
+  assert.equal(badLogin.status, 401, "Wrong password must return 401");
+
+  const goodLogin = await fetch(`${BASE_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: process.env.ADMIN_USERNAME || "admin",
+      password: process.env.ADMIN_PASSWORD || "HarshadYogesh@2026",
+    }),
+  });
+  assert.equal(goodLogin.status, 200, "Valid admin login must return 200");
+  const setCookie = goodLogin.headers.get("set-cookie");
+  assert.ok(setCookie && setCookie.includes("tms_session="), "Login must set tms_session cookie");
+  authCookie = setCookie.split(";")[0];
+
   console.log("1. Testing Firms API & Firm Switching...");
-  const firmsRes = await fetch(`${BASE_URL}/api/firms`);
+  const firmsRes = await authFetch(`${BASE_URL}/api/firms`);
   assert.equal(firmsRes.status, 200);
   const firms = await firmsRes.json();
   assert.equal(firms.length, 2);
@@ -33,11 +72,11 @@ async function runTests() {
   assert.equal(yogesh.defaultBankName, "ICICI BANK");
 
   // Verify firm filtering on dashboard
-  const dashAllRes = await fetch(`${BASE_URL}/api/dashboard?firmId=ALL`);
+  const dashAllRes = await authFetch(`${BASE_URL}/api/dashboard?firmId=ALL`);
   const dashAll = await dashAllRes.json();
-  const dashHarshadRes = await fetch(`${BASE_URL}/api/dashboard?firmId=${harshad.id}`);
+  const dashHarshadRes = await authFetch(`${BASE_URL}/api/dashboard?firmId=${harshad.id}`);
   const dashHarshad = await dashHarshadRes.json();
-  const dashYogeshRes = await fetch(`${BASE_URL}/api/dashboard?firmId=${yogesh.id}`);
+  const dashYogeshRes = await authFetch(`${BASE_URL}/api/dashboard?firmId=${yogesh.id}`);
   const dashYogesh = await dashYogeshRes.json();
 
   assert.equal(
@@ -62,9 +101,9 @@ async function runTests() {
 
   console.log("3. Testing Freight Trip creation + Expense & Margin calculation...");
   const [vehicles, drivers, clients] = await Promise.all([
-    fetch(`${BASE_URL}/api/vehicles`).then((r) => r.json()),
-    fetch(`${BASE_URL}/api/drivers`).then((r) => r.json()),
-    fetch(`${BASE_URL}/api/clients`).then((r) => r.json()),
+    authFetch(`${BASE_URL}/api/vehicles`).then((r) => r.json()),
+    authFetch(`${BASE_URL}/api/drivers`).then((r) => r.json()),
+    authFetch(`${BASE_URL}/api/clients`).then((r) => r.json()),
   ]);
 
   const truck = vehicles.find((v) => v.firmId === harshad.id && v.vehicleType === "TRUCK_FREIGHT");
@@ -73,7 +112,7 @@ async function runTests() {
   const drv2 = drivers[1];
   const client = clients[0];
 
-  const freightRes = await fetch(`${BASE_URL}/api/trips`, {
+  const freightRes = await authFetch(`${BASE_URL}/api/trips`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -97,7 +136,7 @@ async function runTests() {
   const createdFreight = await freightRes.json();
 
   // Log Diesel 1, Diesel 2, Toll, Lunch, Hamali, Driver 1 & 2
-  const patchRes = await fetch(`${BASE_URL}/api/trips/${createdFreight.id}`, {
+  const patchRes = await authFetch(`${BASE_URL}/api/trips/${createdFreight.id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -132,7 +171,7 @@ async function runTests() {
   assert.equal(updatedFreight.expense.driverBalanceSettlement, -6300);
 
   console.log("4. Testing Guest Car Trip creation & Odometer auto-calculation...");
-  const guestRes = await fetch(`${BASE_URL}/api/trips`, {
+  const guestRes = await authFetch(`${BASE_URL}/api/trips`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -160,7 +199,7 @@ async function runTests() {
   assert.equal(createdGuest.totalKm, 185, "totalKm must auto-compute as closing - opening");
 
   console.log("5. Testing 1-click Voucher Generation & Printable DOM for Harshad Roadlines...");
-  const genHarshadRes = await fetch(`${BASE_URL}/api/trips/${createdFreight.id}/generate-vouchers`, {
+  const genHarshadRes = await authFetch(`${BASE_URL}/api/trips/${createdFreight.id}/generate-vouchers`, {
     method: "POST",
   });
   assert.equal(genHarshadRes.status, 201);
@@ -170,7 +209,7 @@ async function runTests() {
   const dieselVoucherH = genHarshad.vouchers.find((v) => v.voucherType === "DIESEL_PAYMENT");
   assert.equal(dieselVoucherH.creditAccount, "FEDERAL BANK");
 
-  const printHarshadHtml = await fetch(`${BASE_URL}/vouchers/${dieselVoucherH.id}/print`).then(
+  const printHarshadHtml = await authFetch(`${BASE_URL}/vouchers/${dieselVoucherH.id}/print`).then(
     (r) => r.text()
   );
   assert.ok(printHarshadHtml.includes("Harshad Roadlines"), "Print HTML must show Harshad Roadlines");
@@ -179,12 +218,12 @@ async function runTests() {
   assert.ok(printHarshadHtml.includes("CREDIT TO"), "Print HTML must show CREDIT TO");
 
   console.log("6. Testing Printable Voucher DOM for Yogesh Roadlines (ICICI BANK)...");
-  const vouchersY = await fetch(`${BASE_URL}/api/vouchers?firmId=${yogesh.id}`).then((r) =>
+  const vouchersY = await authFetch(`${BASE_URL}/api/vouchers?firmId=${yogesh.id}`).then((r) =>
     r.json()
   );
   const dieselVoucherY = vouchersY.find((v) => v.voucherType === "DIESEL_PAYMENT");
   assert.ok(dieselVoucherY, "Seeded Yogesh Diesel voucher must exist");
-  const printYogeshHtml = await fetch(`${BASE_URL}/vouchers/${dieselVoucherY.id}/print`).then(
+  const printYogeshHtml = await authFetch(`${BASE_URL}/vouchers/${dieselVoucherY.id}/print`).then(
     (r) => r.text()
   );
   assert.ok(printYogeshHtml.includes("Yogesh Roadlines"), "Print HTML must show Yogesh Roadlines");
@@ -192,10 +231,10 @@ async function runTests() {
 
   console.log("7. Cleaning up test records...");
   for (const v of genHarshad.vouchers) {
-    await fetch(`${BASE_URL}/api/vouchers/${v.id}`, { method: "DELETE" });
+    await authFetch(`${BASE_URL}/api/vouchers/${v.id}`, { method: "DELETE" });
   }
-  await fetch(`${BASE_URL}/api/trips/${createdFreight.id}`, { method: "DELETE" });
-  await fetch(`${BASE_URL}/api/trips/${createdGuest.id}`, { method: "DELETE" });
+  await authFetch(`${BASE_URL}/api/trips/${createdFreight.id}`, { method: "DELETE" });
+  await authFetch(`${BASE_URL}/api/trips/${createdGuest.id}`, { method: "DELETE" });
 
   console.log("ALL E2E VERIFICATION TESTS PASSED!");
 }
