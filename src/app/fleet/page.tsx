@@ -96,7 +96,73 @@ export default function FleetCompliancePage() {
         </div>
       </div>
 
-      <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
+      {/* Mobile Fleet Cards */}
+      <div className="md:hidden space-y-3">
+        {vehicles.length === 0 ? (
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 text-center text-xs text-slate-500">
+            {loading ? "Loading fleet..." : "No vehicles found."}
+          </div>
+        ) : (
+          vehicles.map((v) => (
+            <div
+              key={v.id}
+              className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-mono text-sm font-bold text-slate-900">
+                    {formatVehiclePlate(v.registrationNumber)}
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    {v.firm.name} &bull; {v.vehicleType === "GUEST_CAR" ? "Guest Car" : "Freight Truck"}
+                  </div>
+                </div>
+                <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-md">
+                  {v.currentOdometer.toLocaleString("en-IN")} km
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {RTO_FIELDS.map((field) => {
+                  const val = v[field];
+                  const { status, daysRemaining } = getRtoStatus(val);
+                  return (
+                    <button
+                      key={field}
+                      type="button"
+                      onClick={() =>
+                        setRenewAlert({
+                          vehicleId: v.id,
+                          registrationNumber: v.registrationNumber,
+                          firmId: v.firmId,
+                          firmName: v.firm.name,
+                          docField: field,
+                          docLabel: RTO_DOC_LABELS[field],
+                          expiryDate: val,
+                          daysRemaining,
+                          status,
+                        })
+                      }
+                      className="text-left p-2 rounded-lg border border-[#E2E8F0] bg-slate-50/70 hover:border-blue-400 transition space-y-1"
+                    >
+                      <div className="text-[10px] font-semibold text-slate-500 uppercase">
+                        {RTO_DOC_LABELS[field]}
+                      </div>
+                      <div className="font-mono text-[11px] font-semibold text-slate-800">
+                        {formatDateDDMMYYYY(val)}
+                      </div>
+                      <StatusBadge status={status} />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Fleet Matrix */}
+      <div className="hidden md:block bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>

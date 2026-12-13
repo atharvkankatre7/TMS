@@ -115,51 +115,51 @@ export default function DispatchRegisterPage() {
       </div>
 
       {/* 2-Tab View & Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#E2E8F0]">
-        <div className="inline-flex bg-slate-100 p-1 rounded-lg border border-[#E2E8F0]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#E2E8F0]">
+        <div className="grid grid-cols-2 md:inline-flex bg-slate-100 p-1 rounded-lg border border-[#E2E8F0] gap-1">
           <button
             type="button"
             onClick={() => setActiveTab("FREIGHT")}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 md:py-1.5 rounded-md text-xs font-semibold transition ${
               activeTab === "FREIGHT"
                 ? "bg-[#1E293B] text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Truck className="w-3.5 h-3.5" />
-            Freight Dispatch Ledger
+            <Truck className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Freight Ledger</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("GUEST_AND_SPECIAL")}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 md:py-1.5 rounded-md text-xs font-semibold transition ${
               activeTab === "GUEST_AND_SPECIAL"
                 ? "bg-[#1E293B] text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Car className="w-3.5 h-3.5" />
-            Guest &amp; Special Car Ledger
+            <Car className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Guest Car Ledger</span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 flex-1 justify-end">
-          <div className="relative min-w-[220px]">
+        <div className="flex items-center gap-2 flex-1 justify-end">
+          <div className="relative flex-1 md:max-w-xs">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search vehicle, client, driver, guest..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Search vehicle, client, driver..."
+              className="w-full pl-8 pr-3 py-2 md:py-1.5 text-xs border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs border border-[#E2E8F0] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-2.5 py-2 md:py-1.5 text-xs border border-[#E2E8F0] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="ALL">All Statuses</option>
+            <option value="ALL">All Status</option>
             <option value="DISPATCHED">Dispatched</option>
             <option value="COMPLETED">Completed</option>
             <option value="BILLED">Billed</option>
@@ -168,8 +168,110 @@ export default function DispatchRegisterPage() {
         </div>
       </div>
 
-      {/* Ledger Table */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
+      {/* Mobile Card List (md:hidden) */}
+      <div className="md:hidden space-y-3">
+        {filteredTrips.length === 0 ? (
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 text-center text-xs text-slate-500">
+            {loading ? "Loading trips..." : "No trips found."}
+          </div>
+        ) : (
+          filteredTrips.map((t) => (
+            <div
+              key={t.id}
+              className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-500">
+                      #{t.serialNo}
+                    </span>
+                    <span className="font-mono text-sm font-bold text-slate-900">
+                      {formatVehiclePlate(t.vehicle.registrationNumber)}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    {t.firm.name} &bull; {formatDateDDMMYYYY(t.tripDate)}
+                  </div>
+                </div>
+                <StatusBadge status={t.status} />
+              </div>
+
+              <div className="bg-slate-50 rounded-lg p-2.5 border border-[#E2E8F0] space-y-1">
+                <div className="text-xs font-bold text-slate-900">
+                  {activeTab === "FREIGHT"
+                    ? `${t.client.companyName} (${t.client.plantLocation})`
+                    : t.guestName || "Guest Duty"}
+                </div>
+                <div className="text-[11px] text-slate-600">
+                  {t.origin} → {t.destination}
+                  {t.lrNumber ? ` • LR: ${t.lrNumber}` : ""}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="bg-slate-50/70 rounded-lg px-2.5 py-1.5 border border-[#E2E8F0]">
+                  <span className="text-[10px] text-slate-500 block">Advance</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {formatINR(t.expense?.vehicleAdvance)}
+                  </span>
+                </div>
+                {activeTab === "FREIGHT" ? (
+                  <div className="bg-slate-50/70 rounded-lg px-2.5 py-1.5 border border-[#E2E8F0]">
+                    <span className="text-[10px] text-slate-500 block">Units / Load</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      {t.loadUnitCount ?? "-"}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="bg-slate-50/70 rounded-lg px-2.5 py-1.5 border border-[#E2E8F0]">
+                    <span className="text-[10px] text-slate-500 block">Odometer / KM</span>
+                    <span className="font-mono font-bold text-blue-700">
+                      {t.totalKm ?? 0} KM
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="text-xs text-slate-700">
+                <span className="text-slate-500">Driver: </span>
+                <span className="font-semibold">{t.primaryDriver.name}</span>
+                {t.secondaryDriver && (
+                  <span>
+                    {" "}
+                    + {t.secondaryDriverShare === 0.5 ? "1/2 " : `${t.secondaryDriverShare} `}
+                    {t.secondaryDriver.name}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedTripForExpense(t)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <ReceiptIndianRupee className="w-3.5 h-3.5" />
+                  Log Expenses
+                </button>
+                {t.vouchers && t.vouchers.length > 0 && (
+                  <Link
+                    href={`/vouchers/${t.vouchers[0].id}/print`}
+                    target="_blank"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 border border-[#E2E8F0]"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    Print
+                  </Link>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Ledger Table (hidden on mobile) */}
+      <div className="hidden md:block bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
           {activeTab === "FREIGHT" ? (
             <table className="w-full text-left border-collapse text-xs">

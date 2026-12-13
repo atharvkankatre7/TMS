@@ -165,7 +165,47 @@ export default function ReportsPage() {
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Client Report Cards */}
+        <div className="md:hidden divide-y divide-[#E2E8F0]">
+          {clientReport.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500">
+              {loading ? "Loading report..." : "No data for selected filters."}
+            </div>
+          ) : (
+            clientReport.map((r) => (
+              <div key={r.clientKey} className="p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900">
+                    {r.companyName} ({r.plantLocation})
+                  </span>
+                  <span className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">
+                    {r.tripCount} trips
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-slate-50 rounded-lg p-2 border border-[#E2E8F0]">
+                    <span className="text-[10px] text-slate-500 block">Billed</span>
+                    <span className="font-mono font-bold">{formatINR(r.totalBilled)}</span>
+                  </div>
+                  <div className="bg-emerald-50/70 rounded-lg p-2 border border-emerald-200">
+                    <span className="text-[10px] text-emerald-700 block">Net Margin</span>
+                    <span className="font-mono font-bold text-emerald-700">
+                      {formatINR(r.totalMargin)}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex justify-between text-[11px] text-slate-600 pt-0.5">
+                  <span>Paid: {formatINR(r.totalPaid)}</span>
+                  <span className="text-amber-700 font-semibold">
+                    Due: {formatINR(r.balanceReceivable)}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#E2E8F0] bg-slate-50/70 text-slate-500 font-semibold uppercase text-[11px]">
@@ -232,7 +272,44 @@ export default function ReportsPage() {
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Vehicle Report Cards */}
+        <div className="md:hidden divide-y divide-[#E2E8F0]">
+          {vehicleReport.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500">
+              {loading ? "Loading report..." : "No data for selected filters."}
+            </div>
+          ) : (
+            vehicleReport.map((r) => (
+              <div key={r.vehicleId} className="p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="font-mono font-bold text-slate-900">
+                      {formatVehiclePlate(r.registrationNumber)}
+                    </div>
+                    <div className="text-[11px] text-slate-500">{r.firmName}</div>
+                  </div>
+                  <span className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">
+                    {r.tripCount} trips
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-slate-50 rounded-lg p-2 border border-[#E2E8F0]">
+                    <span className="text-[10px] text-slate-500 block">Billed</span>
+                    <span className="font-mono font-bold">{formatINR(r.totalBilled)}</span>
+                  </div>
+                  <div className="bg-emerald-50/70 rounded-lg p-2 border border-emerald-200">
+                    <span className="text-[10px] text-emerald-700 block">Net Margin</span>
+                    <span className="font-mono font-bold text-emerald-700">
+                      {formatINR(r.totalMargin)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#E2E8F0] bg-slate-50/70 text-slate-500 font-semibold uppercase text-[11px]">

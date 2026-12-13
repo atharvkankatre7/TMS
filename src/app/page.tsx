@@ -102,63 +102,63 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 sm:p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500">
             <span>Active Trips</span>
-            <Truck className="w-4 h-4 text-blue-600" />
+            <Truck className="w-4 h-4 text-blue-600 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2 font-mono">
+          <div className="text-xl sm:text-2xl font-bold text-slate-900 mt-1.5 sm:mt-2 font-mono">
             {kpis?.activeTrips ?? 0}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            Out of {kpis?.totalTrips ?? 0} total trips
+            Of {kpis?.totalTrips ?? 0} total
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Freight Billed (Month)</span>
-            <IndianRupee className="w-4 h-4 text-indigo-600" />
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 sm:p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500">
+            <span>Billed (Month)</span>
+            <IndianRupee className="w-4 h-4 text-indigo-600 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2 font-mono">
+          <div className="text-xl sm:text-2xl font-bold text-slate-900 mt-1.5 sm:mt-2 font-mono truncate">
             {formatINR(kpis?.totalFreightBilledThisMonth)}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            All time: {formatINR(kpis?.totalFreightBilledAll)}
+          <div className="text-[11px] text-slate-500 mt-1 truncate">
+            All: {formatINR(kpis?.totalFreightBilledAll)}
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Net Freight Margin</span>
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 sm:p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500">
+            <span>Net Margin</span>
+            <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-emerald-700 mt-2 font-mono">
+          <div className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1.5 sm:mt-2 font-mono truncate">
             {formatINR(kpis?.netFreightMarginThisMonth)}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            All time: {formatINR(kpis?.totalNetMarginAll)}
+          <div className="text-[11px] text-slate-500 mt-1 truncate">
+            All: {formatINR(kpis?.totalNetMarginAll)}
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Pending Receivables</span>
-            <Clock className="w-4 h-4 text-amber-600" />
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 sm:p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500">
+            <span>Receivables</span>
+            <Clock className="w-4 h-4 text-amber-600 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-amber-700 mt-2 font-mono">
+          <div className="text-xl sm:text-2xl font-bold text-amber-700 mt-1.5 sm:mt-2 font-mono truncate">
             {formatINR(kpis?.pendingReceivables)}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Client balance due</div>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="col-span-2 lg:col-span-1 bg-white border border-[#E2E8F0] rounded-xl p-3.5 sm:p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500">
             <span>Total Advances Out</span>
-            <Wallet className="w-4 h-4 text-slate-700" />
+            <Wallet className="w-4 h-4 text-slate-700 shrink-0" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2 font-mono">
+          <div className="text-xl sm:text-2xl font-bold text-slate-900 mt-1.5 sm:mt-2 font-mono">
             {formatINR(kpis?.totalAdvancesOut)}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Unsettled trip advances</div>
@@ -167,21 +167,21 @@ export default function DashboardPage() {
 
       {/* RTO Compliance Alert Panel */}
       <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
-        <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-slate-50/70">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-rose-600" />
+            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
             <h2 className="text-sm font-bold text-slate-900">
-              RTO Compliance Alert Panel (Expired or Expiring Within 30 Days)
+              RTO Compliance Alerts
             </h2>
             <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700">
-              {rtoAlerts.length} Alert{rtoAlerts.length === 1 ? "" : "s"}
+              {rtoAlerts.length}
             </span>
           </div>
           <Link
             href="/fleet"
             className="text-xs font-semibold text-blue-600 hover:text-blue-800"
           >
-            View Full Fleet Matrix →
+            Fleet Matrix →
           </Link>
         </div>
 
@@ -190,71 +190,113 @@ export default function DashboardPage() {
             All vehicles are RTO compliant for the next 30 days.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#E2E8F0] bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
-                  <th className="py-2.5 px-4">Vehicle No</th>
-                  <th className="py-2.5 px-4">Firm</th>
-                  <th className="py-2.5 px-4">Document</th>
-                  <th className="py-2.5 px-4">Expiry Date</th>
-                  <th className="py-2.5 px-4">Urgency</th>
-                  <th className="py-2.5 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                {rtoAlerts.map((alert) => (
-                  <tr
-                    key={`${alert.vehicleId}-${alert.docField}`}
-                    className="hover:bg-slate-50/80"
-                  >
-                    <td className="py-3 px-4 font-mono font-bold text-slate-900">
-                      {formatVehiclePlate(alert.registrationNumber)}
-                    </td>
-                    <td className="py-3 px-4 text-slate-700">{alert.firmName}</td>
-                    <td className="py-3 px-4 font-medium text-slate-800">
-                      {alert.docLabel}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-700">
-                      {formatDateDDMMYYYY(alert.expiryDate)}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <StatusBadge status={alert.status} />
-                        <span
-                          className={`font-semibold ${
-                            (alert.daysRemaining ?? 0) < 0
-                              ? "text-rose-600"
-                              : "text-amber-700"
-                          }`}
-                        >
-                          {(alert.daysRemaining ?? 0) < 0
-                            ? `${Math.abs(alert.daysRemaining ?? 0)}d overdue`
-                            : `in ${alert.daysRemaining}d`}
-                        </span>
+          <>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-[#E2E8F0]">
+              {rtoAlerts.map((alert) => (
+                <div key={`${alert.vehicleId}-${alert.docField}`} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-mono font-bold text-sm text-slate-900">
+                        {formatVehiclePlate(alert.registrationNumber)}
                       </div>
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setRenewAlert(alert)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
-                      >
-                        <AlertTriangle className="w-3 h-3" />
-                        Renew Document
-                      </button>
-                    </td>
+                      <div className="text-xs text-slate-500">{alert.firmName}</div>
+                    </div>
+                    <StatusBadge status={alert.status} />
+                  </div>
+                  <div className="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-3 py-2 border border-[#E2E8F0]">
+                    <span className="font-semibold text-slate-800">{alert.docLabel}</span>
+                    <span
+                      className={`font-semibold ${
+                        (alert.daysRemaining ?? 0) < 0 ? "text-rose-600" : "text-amber-700"
+                      }`}
+                    >
+                      {formatDateDDMMYYYY(alert.expiryDate)} (
+                      {(alert.daysRemaining ?? 0) < 0
+                        ? `${Math.abs(alert.daysRemaining ?? 0)}d overdue`
+                        : `${alert.daysRemaining}d left`}
+                      )
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRenewAlert(alert)}
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    Renew Document
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+                    <th className="py-2.5 px-4">Vehicle No</th>
+                    <th className="py-2.5 px-4">Firm</th>
+                    <th className="py-2.5 px-4">Document</th>
+                    <th className="py-2.5 px-4">Expiry Date</th>
+                    <th className="py-2.5 px-4">Urgency</th>
+                    <th className="py-2.5 px-4 text-right">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {rtoAlerts.map((alert) => (
+                    <tr
+                      key={`${alert.vehicleId}-${alert.docField}`}
+                      className="hover:bg-slate-50/80"
+                    >
+                      <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                        {formatVehiclePlate(alert.registrationNumber)}
+                      </td>
+                      <td className="py-3 px-4 text-slate-700">{alert.firmName}</td>
+                      <td className="py-3 px-4 font-medium text-slate-800">
+                        {alert.docLabel}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-slate-700">
+                        {formatDateDDMMYYYY(alert.expiryDate)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <StatusBadge status={alert.status} />
+                          <span
+                            className={`font-semibold ${
+                              (alert.daysRemaining ?? 0) < 0
+                                ? "text-rose-600"
+                                : "text-amber-700"
+                            }`}
+                          >
+                            {(alert.daysRemaining ?? 0) < 0
+                              ? `${Math.abs(alert.daysRemaining ?? 0)}d overdue`
+                              : `in ${alert.daysRemaining}d`}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setRenewAlert(alert)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+                        >
+                          <AlertTriangle className="w-3 h-3" />
+                          Renew Document
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
       {/* Recent Dispatches */}
       <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-2xs">
-        <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-slate-50/70">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-slate-50/70">
           <h2 className="text-sm font-bold text-slate-900">Recent Dispatches</h2>
           <Link
             href="/dispatch"
@@ -263,7 +305,47 @@ export default function DashboardPage() {
             Go to Register →
           </Link>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-[#E2E8F0]">
+          {recentTrips.map((t) => (
+            <div key={t.id} className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-slate-500">#{t.serialNo}</span>
+                  <span className="font-mono text-xs font-bold text-slate-900">
+                    {formatVehiclePlate(t.vehicle.registrationNumber)}
+                  </span>
+                </div>
+                <StatusBadge status={t.status} />
+              </div>
+              <div className="text-xs font-semibold text-slate-900">
+                {t.client.companyName} ({t.client.plantLocation})
+              </div>
+              <div className="text-[11px] text-slate-500 flex items-center justify-between">
+                <span>{t.origin} → {t.destination}</span>
+                <span className="font-mono">{formatDateDDMMYYYY(t.tripDate)}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
+                <div className="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-[#E2E8F0]">
+                  <span className="text-[10px] text-slate-500 block">Billed</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {formatINR(t.expense?.freightChargesBilled)}
+                  </span>
+                </div>
+                <div className="bg-emerald-50/60 rounded-lg px-2.5 py-1.5 border border-emerald-200">
+                  <span className="text-[10px] text-emerald-700 block">Margin</span>
+                  <span className="font-mono font-bold text-emerald-700">
+                    {formatINR(t.expense?.freightMargin)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#E2E8F0] bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
