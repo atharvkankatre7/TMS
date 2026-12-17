@@ -394,6 +394,23 @@ function AddVehicleModal({
             </div>
           </div>
 
+          {form.ownershipType === "ATTACHED_MARKET" && (
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Attached Owner / Transporter Name (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Suresh Transport Belgaum"
+                value={form.attachedOwnerName}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, attachedOwnerName: e.target.value }))
+                }
+                className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg"
+              />
+            </div>
+          )}
+
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
             {(
               [

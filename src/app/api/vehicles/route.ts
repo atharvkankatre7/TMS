@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { formatVehiclePlate } from "@/lib/formatters";
 
 export async function GET(request: NextRequest) {
   try {
@@ -30,6 +31,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Firm and registration number are required" },
         { status: 400 }
+      );
+    }
+
+    const existing = await prisma.vehicle.findUnique({
+      where: { registrationNumber },
+      include: { firm: true },
+    });
+    if (existing) {
+      return NextResponse.json(
+        {
+          error: `Vehicle ${formatVehiclePlate(registrationNumber)} is already registered under ${existing.firm.name}.`,
+        },
+        { status: 409 }
       );
     }
 
